@@ -1,0 +1,43 @@
+name: Security
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  security:
+    name: Trivy ausführen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Repository laden
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: npm-Abhängigkeiten mit Trivy scannen
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          format: table
+          output: trivy-report.txt
+        env:
+          TRIVY_INCLUDE_DEV_DEPS: 'true'
+
+      - name: Report in GitHub Actions anzeigen
+        if: always()
+        run: |
+          cat trivy-report.txt
+          {
+            echo '## Trivy Security Scan'
+            echo '```'
+            cat trivy-report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"

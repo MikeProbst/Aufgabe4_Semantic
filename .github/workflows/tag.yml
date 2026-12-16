@@ -29,15 +29,19 @@ jobs:
     name: Lint
     uses: ./.github/workflows/lint.yml
 
+  security:
+    name: Security
+    uses: ./.github/workflows/security.yml
+
   build:
     name: Build
-    needs: [unit-tests, e2e-tests, lint]
+    needs: [unit-tests, e2e-tests, lint, security]
     uses: ./.github/workflows/build.yml
 
   tag:
     name: Versions-Tag erstellen
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [unit-tests, e2e-tests, lint, build]
+    needs: [unit-tests, e2e-tests, lint, security, build]
     runs-on: ubuntu-latest
 
     permissions:
